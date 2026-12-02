@@ -1,8 +1,9 @@
 package io.mvnpm.importmap;
 
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -12,11 +13,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
 import io.mvnpm.importmap.model.Imports;
+import java.io.StringWriter;
 import io.mvnpm.importmap.model.Scopes;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Scans the classpath and create an aggregation of all generated import maps
@@ -30,27 +29,26 @@ public class Aggregator {
     private final Scopes userProvidedScopes = new Scopes();
     private final Set<URL> userProvidedJarUrls = new HashSet<>();
 
-    public Aggregator() {
-    }
+    public Aggregator(){}
 
-    public Aggregator(Set<URL> urls) {
+    public Aggregator(Set<URL> urls){
         this.userProvidedJarUrls.addAll(urls);
     }
 
-    public Aggregator(Map<String, String> importMapings) {
+    public Aggregator(Map<String, String> importMapings){
         this.userProvidedImports.putAll(importMapings);
     }
 
-    public Aggregator(Set<URL> urls, Map<String, String> importMapings) {
+    public Aggregator(Set<URL> urls, Map<String, String> importMapings){
         this.userProvidedJarUrls.addAll(urls);
         this.userProvidedImports.putAll(importMapings);
     }
 
-    public void addMapping(String key, String value) {
+    public void addMapping(String key, String value){
         userProvidedImports.put(key, value);
     }
 
-    public void addMappings(Map<String, String> all) {
+    public void addMappings(Map<String, String> all){
         userProvidedImports.putAll(all);
     }
 
@@ -66,27 +64,27 @@ public class Aggregator {
         userProvidedScopes.merge(scopes);
     }
 
-    public void addJarUrl(URL url) {
+    public void addJarUrl(URL url){
         userProvidedJarUrls.add(url);
     }
 
-    public void addJarUrls(Set<URL> urls) {
+    public void addJarUrls(Set<URL> urls){
         userProvidedJarUrls.addAll(urls);
     }
 
-    public Imports aggregate() {
+    public Imports aggregate(){
         return aggregate(true);
     }
 
-    public Imports aggregate(boolean scanClassPath) {
+    public Imports aggregate(boolean scanClassPath){
         return aggregate("", scanClassPath);
     }
 
-    public Imports aggregate(String root) {
+    public Imports aggregate(String root){
         return aggregate(root, true);
     }
 
-    public Imports aggregate(String root, boolean scanClassPath) {
+    public Imports aggregate(String root, boolean scanClassPath){
         if (root.endsWith("/")) {
             root = root.substring(0, root.length() - 1);
         }
@@ -107,31 +105,31 @@ public class Aggregator {
         return new Imports(allimports, allscopes);
     }
 
-    public String aggregateAsJson() {
+    public String aggregateAsJson(){
         return aggregateAsJson(true);
     }
 
-    public String aggregateAsJs() {
+    public String aggregateAsJs(){
         return aggregateAsJs(true);
     }
 
-    public String aggregateAsJson(boolean scanClassPath) {
+    public String aggregateAsJson(boolean scanClassPath){
         return aggregateAsJson("", scanClassPath);
     }
 
-    public String aggregateAsJs(boolean scanClassPath) {
+    public String aggregateAsJs(boolean scanClassPath){
         return aggregateAsJs("", scanClassPath);
     }
 
-    public String aggregateAsJson(String root) {
+    public String aggregateAsJson(String root){
         return aggregateAsJson(root, true);
     }
 
-    public String aggregateAsJs(String root) {
+    public String aggregateAsJs(String root){
         return aggregateAsJs(root, true);
     }
 
-    public String aggregateAsJson(String root, boolean scanClassPath) {
+    public String aggregateAsJson(String root, boolean scanClassPath){
         try {
             Imports i = aggregate(root, scanClassPath);
             return this.objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(i);
@@ -140,7 +138,7 @@ public class Aggregator {
         }
     }
 
-    public String aggregateAsJson(Imports imports) {
+    public String aggregateAsJson(Imports imports){
         try {
             return this.objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(imports);
         } catch (JacksonException ex) {
@@ -154,7 +152,7 @@ public class Aggregator {
      * Scoped mappings are intentionally excluded because their
      * resolution depends on the importing module's URL.
      */
-    public String aggregateAsJs(String root, boolean scanClassPath) {
+    public String aggregateAsJs(String root, boolean scanClassPath){
 
         Imports i = aggregate(root, scanClassPath);
         Map<String, String> imports = i.getImports();
@@ -171,7 +169,7 @@ public class Aggregator {
         }
     }
 
-    public void reset() {
+    public void reset(){
         this.userProvidedImports.clear();
         this.userProvidedScopes.clear();
         this.userProvidedJarUrls.clear();
@@ -223,15 +221,12 @@ public class Aggregator {
 
             return scanImportMaps(resources, root);
         } catch (IOException ex) {
-            throw new UncheckedIOException(
-                    "Could not aggregate importmaps from classpath",
-                    ex);
+            throw new UncheckedIOException("Could not aggregate importmaps from classpath", ex);
         }
     }
 
     /**
-     * Using setUseCaches(false) makes sure we don't keep the jar files opened after
-     * closing them.
+     * Using setUseCaches(false) makes sure we don't keep the jar files opened after closing them.
      */
     private static InputStream getInputStream(URL importmapFile) throws IOException {
         URLConnection importmapURLConnection = importmapFile.openConnection();

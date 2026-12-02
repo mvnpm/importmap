@@ -6,14 +6,11 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 public class Imports {
-
     private Map<String, String> imports = new HashMap<>();
 
     private Scopes scopes = new Scopes();
 
-    public Imports() {
-
-    }
+    public Imports(){}
 
     public Imports(Map<String, String> imports) {
         setImports(imports);
